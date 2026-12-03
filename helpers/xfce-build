@@ -7,7 +7,7 @@
 #  - 'version' as second positional argument after an actual version (e.g. xfce-build latest version)
 #     to print all git versions built in the container by build_libs.sh
 
-CONTAINER="xfce/xfce-build"
+CONTAINER="docker.io/xfce/xfce-build"
 VERSION="latest"
 CFLAGS="-Wall -Wno-deprecated-declarations -Werror=implicit-function-declaration -Werror=return-type"
 VOLUME=$(pwd)
@@ -15,13 +15,19 @@ BUILD_CMD_PRE='cd /tmp; '
 DEFAULT_BUILD_CMD='./autogen.sh && make distcheck'
 
 docker_pull () {
-	docker pull xfce/xfce-build:$VERSION
+	docker pull $CONTAINER:$VERSION
 }
 
 docker_run () {
 	# Run the build in the docker container
 	# That z parameter for volume is needed when SELinux is enabled
-	docker run --rm -u $(id -u ${USER}):$(id -g ${USER}) --volume $VOLUME:/tmp:z --env CFLAGS="${CFLAGS}" --env CONTAINER=$CONTAINER --env VERSION=$VERSION $CONTAINER:$VERSION /bin/bash -c "${BUILD_CMD}"
+	# Rootless podman (e.g. via podman-docker) needs keep-id; Docker has no .Host field, so this fails and falls back to -u
+	if [[ "$(docker info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" == "true" ]]; then
+		USER_ARGS="--userns=keep-id"
+	else
+		USER_ARGS="-u $(id -u ${USER}):$(id -g ${USER})"
+	fi
+	docker run --rm $USER_ARGS --volume $VOLUME:/tmp:z --env CFLAGS="${CFLAGS}" --env CONTAINER=$CONTAINER --env VERSION=$VERSION $CONTAINER:$VERSION /bin/bash -c "${BUILD_CMD}"
 }
 
 # Parse the commandline arguments
