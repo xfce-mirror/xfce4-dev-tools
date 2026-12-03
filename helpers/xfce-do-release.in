@@ -62,25 +62,11 @@ sanity_checks () {
 
 	if ! which docker &>/dev/null; then
 		echo "INFO: please install docker to support building in a clean environment."
-	elif which xfce-build &>/dev/null; then
+	elif ! which xfce-build &>/dev/null; then
+		echo "INFO: please install xfce-build to support building in a clean environment."
+	else
 		export TAG="xfce-build"
 		echo "Working with the 'xfce-build' script and container."
-	elif ! which xfce-test &>/dev/null; then
-		echo "INFO: please install xfce-test to support building in a clean environment. See https://github.com/schuellerf/xfce-test"
-	else
-		images=$(docker images|grep -Po "(?<=^schuellerf/xfce-test) +[^ ]+"|tr -d ' ')
-		echo "Select xfce-test docker-tag to work with:"
-		select image in $images; do
-			break
-		done
-
-		if [ -z "$image" ]; then
-			echo "No xfce-test images found or selected. Use 'xfce-test pull' to get one."
-		else
-			export TAG=$image
-			echo "Working with $image"
-		fi
-
 	fi
 }
 
@@ -446,14 +432,11 @@ run_steps () {
 		)
 	fi
 
-	# either in the xfce-build or xfce-test container or on the local machine
+	# either in the xfce-build container or on the local machine
 	if [[ "$TAG" == "xfce-build" ]]; then
 		# turn the array into a single argument to pass to 'xfce-build',
 		# stripping any '-j' arguments
 		dist_commands=("xfce-build \"$(join_by ' \&\& ' "${dist_commands[@]}" | sed -e 's/-j[0-9]*//')\"")
-	elif [ -n "$TAG" ]; then
-		# prefix each element with 'xfce-test call '
-		dist_commands=("${dist_commands[@]/#/xfce-test call }")
 	fi
 
 	step "$build_tarball_prompt"
