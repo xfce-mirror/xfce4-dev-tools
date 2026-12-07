@@ -18,6 +18,7 @@ stages:
   - build
   - analysis
   - distcheck
+  - upload-potfile
   - release
 
 clang-format:
@@ -313,6 +314,49 @@ publish-cargo-dry-run:
       when: never
     - exists:
       - Cargo.toml
+
+upload-potfile-meson:
+  extends: .setup-meson
+  stage: upload-potfile
+  interruptible: true
+  rules:
+    - !reference [.no-translation, rules]
+    - if: $UPLOAD_POTFILE == null
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      exists:
+        - meson.build
+      variables:
+        TX_BRANCH: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_BRANCH =~ /^xfce-/
+      exists:
+        - meson.build
+      variables:
+        # Use the slug so e.g. xfce-4.20 is transformed to xfce-4-20
+        TX_BRANCH: $CI_COMMIT_REF_SLUG
+  variables:
+    TX_ORG: xfce
+  script:
+    - export POTFILE_NAME="${POTFILE_NAME:-$CI_PROJECT_NAME}"
+    - export TX_PROJECT="${TX_PROJECT:-$CI_PROJECT_NAME}"
+    - export PATH="/opt/gettext-1.0/bin:$PATH"
+    - !reference [.setup-meson, script]
+    - meson compile -Cbuild "$POTFILE_NAME-pot"
+    - test -f "po/${POTFILE_NAME}.pot"
+    - mkdir -p .tx
+    - |
+      cat > .tx/config <<EOF
+      [main]
+      host = https://app.transifex.com
+
+      [o:${TX_ORG}:p:${TX_PROJECT}:r:${TX_BRANCH}]
+      resource_name = ${TX_BRANCH}
+      source_file = po/${POTFILE_NAME}.pot
+      source_lang = en
+      file_filter = po/<lang>.po
+      type = PO
+      EOF
+    - tx push --source
 
 release-meson:
   extends: .dist-meson
