@@ -34,17 +34,22 @@ RUN chmod a+x /git/build_libs.sh
 
 RUN /git/build_libs.sh
 
-# Install gettext-1.0 so rust format strings can be parsed
+# Install gettext-1.0 so rust format strings can be parsed, and the transifex CLI tool
 RUN mkdir /depbuild \
     && cd /depbuild \
     && curl --output gettext-1.0.tar.xz https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz \
-    && echo "71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7  gettext-1.0.tar.xz" >gettext-1.0.tar.xz.asc \
-    && sha256sum --check gettext-1.0.tar.xz.asc \
+    && echo "71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7  gettext-1.0.tar.xz" | sha256sum --check \
     && tar xvaf gettext-1.0.tar.xz \
     && cd gettext-1.0 \
     && ./configure --prefix=/opt/gettext-1.0 --disable-java --disable-d --disable-modula2 --enable-year2038 --without-emacs --without-included-libintl --disable-libasprintf --disable-shared --enable-static \
     && make -j install \
     && rm -rf /opt/gettext-1.0/share/{doc,info,locale,man} \
+    && cd .. \
+    && curl --location --output tx-linux-amd64.tar.gz "https://github.com/transifex/cli/releases/download/v1.6.17/tx-linux-amd64.tar.gz" \
+    && echo "002dec5b9e71248a7e6a0808118e9da940205828d5a33ce88e04bb57a967164d  tx-linux-amd64.tar.gz" | sha256sum --check \
+    && mkdir -p /usr/local/bin \
+    && tar xvaf tx-linux-amd64.tar.gz -C /usr/local/bin tx \
+    && chmod +x /usr/local/bin/tx \
     && cd / \
     && rm -rf /depbuild \
     && apt-get purge -y curl \
