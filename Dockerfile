@@ -11,7 +11,7 @@ RUN apt-get update \
   libwayland-bin libwayland-dev libgtk-layer-shell-dev \
   libcurl4-openssl-dev libffmpegthumbnailer-dev libgsf-1-dev libpoppler-glib-dev libopenrawgnome-dev libgepub-0.7-dev libgspell-1-dev libsystemd-dev systemd-dev libpam0g-dev \
   polkitd clang-format clang clang-tools meson python3-dbus python3-pexpect python3-psutil desktop-file-utils xmlto docbook-xml cppcheck \
-  libdbus-glib-1-dev libdisplay-info-dev libyaml-dev libcanberra-gtk3-dev xserver-xorg-input-libinput-dev libcolord-dev libpolkit-gobject-1-dev libqrencode-dev libutempter-dev libxpresent-dev libxnvctrl-dev libaccountsservice-dev libasound2-dev libsndio-dev \
+  libdbus-glib-1-dev libdisplay-info-dev libyaml-dev libcanberra-gtk3-dev xserver-xorg-input-libinput-dev libcolord-dev libgweather-4-dev libpolkit-gobject-1-dev libqrencode-dev libutempter-dev libxpresent-dev libxnvctrl-dev libaccountsservice-dev libasound2-dev libsndio-dev \
   rustup libdrm-dev libgbm-dev libinput-dev libpixman-1-dev libseat-dev libudev-dev libxkbcommon-dev \
   curl \
   && rm -rf /var/lib/apt/lists/*
