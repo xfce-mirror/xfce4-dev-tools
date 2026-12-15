@@ -1,3 +1,15 @@
+4.21.4 (2026-12-15)
+======
+- ci: Add libgweather-4-dev to the build container
+- Install transifex CLI tool into the build container
+- Add gettext 1.0 to the build container
+- xfce-build: Make it compatible with podman
+- xfce-do-release: Drop xfce-test
+- ci: Use correct path of meson artifacts
+- ci: Make the potfile check functional
+- xfce.cfg: Allow user to set full path instead of prefix
+
+
 4.21.3 (2026-11-21)
 ======
 - ci: Add "schedule" to pipelines authorized to run for po files
