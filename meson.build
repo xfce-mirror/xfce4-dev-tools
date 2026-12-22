@@ -22,7 +22,7 @@ glib = dependency('glib-2.0', version: dependency_versions['glib'])
 
 xsltproc = find_program('xsltproc', required: true)
 meson_program = find_program('meson', required: true)
-if host_machine.system() == 'linux'
+if host_machine.system() in ['linux', 'gnu']
   sed = find_program('sed', required: true)
   make = find_program('make', required: true)
 else
